@@ -73,24 +73,32 @@ hide:
 | [Linux](../linux/index.md) | 系统基础与运维实践 | 地基 |
 | [Kubernetes](../kubernetes/index.md) | 集群架构与生产实践 | 核心 |
 | [可观测性](../observability/index.md) | 监控体系建设 | 保障 |
+| [应用交付](../delivery/index.md) | CI/CD 与 GitOps 发布 | 交付 |
+| [虚拟化](../virtualization/index.md) | Hypervisor、vSphere、PVE 与 KVM | 底座 |
 | [Lab 实验室](../lab/index.md) | 故障演练与技术验证 | 验证 |
 | [解决方案](../solutions/index.md) | 端到端方案落地 | 整合 |
 
 ```mermaid
 flowchart LR
     A[环境准备] --> B[Linux]
+    A --> G[虚拟化]
+    G --> B
     B --> C[Kubernetes]
     B --> D[Monitoring]
+    C --> H[应用交付]
     C --> E[Lab 实验室]
     D --> E
     C --> F[解决方案]
     D --> F
+    H --> F
     E --> F
 
     style A fill:#f3f4f6,stroke:#64748b
     style B fill:#dbeafe,stroke:#2563eb
     style C fill:#e0e7ff,stroke:#4f46e5
     style D fill:#fee2e2,stroke:#dc2626
+    style G fill:#fce7f3,stroke:#db2777
+    style H fill:#d1fae5,stroke:#059669
     style E fill:#fef3c7,stroke:#d97706
     style F fill:#d1fae5,stroke:#059669
 ```

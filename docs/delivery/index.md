@@ -1,6 +1,6 @@
 ---
-title: 应用交付（CI/CD）：从源码构建到集群发布
-description: 应用交付（CI/CD）实践栏目：以 1hairlabs.cn 为蓝本，在 Kubernetes 1.36.1 集群里构建同构影子站，实测 GitHub Actions 构建、GHCR 与 Harbor 双仓搬运、StatefulSet 与 Ceph RBD 部署，一路走到滚动发布与 GitOps。
+title: 应用交付（CI/CD）：从源码构建到 GitOps 自动化发布
+description: 应用交付（CI/CD）实践栏目：以 1hairlabs.cn 为蓝本，在 Kubernetes 1.36.1 集群里构建同构影子站，五篇实测串起 GitHub Actions 构建、GHCR 与 Harbor 双仓搬运、StatefulSet 部署、滚动发布、慢写排查，直到 ArgoCD GitOps 收官。
 keywords:
   - 应用交付
   - CI/CD
@@ -9,23 +9,43 @@ keywords:
   - Kubernetes 部署
   - StatefulSet
   - 滚动发布
+  - 零闪断
   - GitOps
+  - ArgoCD
+  - selfHeal
 hide:
   - comments
 ---
 
-# 应用交付：从源码构建到集群发布
+# 应用交付：从源码构建到 GitOps 自动化发布
 
 生产站 1hairlabs.cn 永久跑在 Cloudflare Pages 上，不动它。练兵的场地在集群里：同一个仓库、同一份构建，在 worker03 上跑一套完全同构的「影子站」——改一处，两边拿到的是同一个版本。
 
 这样安排的理由很实际：**发布要有真实的消费方**。没有第二套环境接着镜像，就练不到"源码变了之后镜像怎么出去、新版本怎么上、出问题怎么退"。
 
-影子站现在有两位居民：
+系列规划时排了六篇，最终成文五篇（原计划的 Harbor 复活记拆进了滚动发布与慢写排查两篇）。五篇各解决"上一环跑通之后的下一个真问题"，走完就是一条闭环：
+
+```mermaid
+flowchart LR
+    A["源码<br/>GitHub"] --> B["CI 构建<br/>Actions 54 秒"]
+    B --> C["GHCR<br/>外网"]
+    C --> D["Harbor<br/>内网 192.168.114.136"]
+    A --> E["gitea<br/>图纸镜像"]
+    E --> F["ArgoCD<br/>automated + selfHeal"]
+    D --> F
+    F --> G["影子站<br/>worker03"]
+```
+
+图纸链和成品链各管各的，在人身上只交汇一次：那次 `git push`。
+
+## 影子站现在有什么
 
 | 居民 | 形态 | 位置 |
 |---|---|---|
-| 静态站点 | Deployment ×2（`imagePullPolicy: Always`）+ NodePort 30002 | worker03 |
+| 静态站点 | Deployment ×2（`imagePullPolicy: Always`）+ NodePort 30002 | worker03，已 GitOps 接管 |
 | Waline 评论系统 | StatefulSet ×1 + Ceph RBD PVC（`data-waline-0`，2Gi）+ NodePort 30001 | worker03 |
+| user-sim | Deployment，每 20 秒 GET 首页、每 360 秒发一条评论 | worker03 |
+| ArgoCD | v3.6.2 非 HA，NodePort 30003 / 30004 | 集群内，盯着 gitea 里的 `deploy/` |
 
 ## 链路走到哪了
 
@@ -33,26 +53,32 @@ hide:
 
 | 阶段 | 状态 | 说明 |
 |---|---|---|
-| 源码管理 | ✅ | GitHub 仓库是唯一真相，生产站与影子站共用同一个源 |
-| CI 构建 | ✅ | GitHub Actions 32 行 workflow：`mkdocs build` → `docker build` → 双 tag |
+| 源码管理 | ✅ | GitHub 仓库是唯一真相；gitea 内网镜像同步图纸，避开 GitHub 直连黑洞 |
+| CI 构建 | ✅ | GitHub Actions 32 行 workflow：`mkdocs build` → `docker build` → 双 tag，54 秒跑绿 |
 | 制品库 | ✅ | GHCR（外网）+ Harbor（内网 `192.168.114.136`）双仓 |
-| CD 部署 | ⚠️ 半自动 | 镜像自动更新，`kubectl apply` 还得手动 |
-| 运行时运维 | ✅ | 监控、日志、告警三件套 + Ceph 存储 |
+| CD 部署 | ✅ | ArgoCD `automated` + `selfHeal`：改 manifest → push → 集群自动拉平 |
+| 运行时运维 | ✅ | 监控、日志、告警三件套 + Ceph 存储 + user-sim 常驻流量 |
 
-差的那一格，就是接下来的主战场。
+至此五格全绿。剩下的不是"能不能发布"，而是发布治理：什么该进 git、漂移谁来管、依赖关系怎么显式化。
 
 ## 系列文章
 
 | 篇 | 文章 | 事故与结论 |
 |---|---|---|
-| 1 | [从零点亮 CI：GitHub Actions 构建站点镜像，和两个半小时的海关仓](ci-lightup.md) | 空 requirements.txt、`content digest not found`（provenance 套娃）、GHCR → Harbor 两小时二十七分 |
-| 2 | [影子站第一位居民：Waline 开光三幕战](waline-3acts.md) | `SQLITE_PATH` 被当成目录、StatefulSet 就绪门禁死锁、SQLite 分支不兜底 `JWT_TOKEN`、exit 137 |
+| 1 | [从零点亮 CI：GitHub Actions 构建站点镜像，和两个半小时的海关仓](ci-lightup.md) | 空 requirements.txt、`content digest not found`（provenance 套娃）用 `--provenance=false` 破案、GHCR → Harbor 跨境搬运两小时二十七分——镜像第一次有了流水线出身 |
+| 2 | [影子站第一位居民：Waline 开光三幕战](waline-3acts.md) | `SQLITE_PATH` 被当成目录、StatefulSet 就绪门禁死锁、SQLite 分支不兜底 `JWT_TOKEN`、exit 137 与探针超时——有状态应用入住 K8s，细节全在探针、卷和滚动门禁上 |
+| 3 | [滚动发布第一课：进度条说只传了 14.7KB，Harbor 磁盘躺着 147MB](rolling-update-first-lesson.md) | 300 个请求打点下闪断 2/300 → 1/300 → 0/300；`kubectl rollout undo` 的 revision 语义、readiness 与 preStop 钉住的 5.5 秒退场时序——"无状态"也不是免检的 |
+| 4 | [哨兵报的警，凶手不在存储：一场持续 20 小时的慢写冤案](sentinel-alerts-but-culprit-not-in-storage.md) | 面板咬定 Ceph RBD，逐层排除后真凶是 Akismet 默认 key（约 1.7 秒/笔）与 OAuth middleware（约 0.3-0.55 秒/请求）两笔外网税；内网化后热态 GET 3-9ms、POST 71-75ms——面板指认 ≠ 定罪，默认联网是隐形雷区 |
+| 5 | [影子站进 GitOps：漂移挂了 20 分钟没人管，开关一开 1 秒拉回](gitops-drift-20min.md) | ArgoCD 接管后 `automated` 只响应 git 变更，纯运行时漂移挂了 20 分钟；开 `selfHeal` 后 1 秒拉平。彩蛋是回滚旧镜像拆掉 Waline 的 OAuth 路由，21 次重启——GitOps 管不到 git 外的依赖 |
 
-## 接下来
+> 一句话串起来：①让代码自己变成镜像，②让带记忆的应用住进集群，③让新版本换得无感，④让性能归因回到源码，⑤让 git 决定集群的状态。
 
-- 滚动发布：Pod 怎么排队、老版本怎么退场、出问题怎么一刀回滚
-- 灰度发布：读者会不会看见 404
-- GitOps 收官：ArgoCD 接管部署阶段
+## 挂账与下一程
+
+- **waline / user-sim git 化**：GitOps 目前只做了 site 最小闭环，Waline 陪葬案就是"没进 git 的东西连死活都没人管"的代价
+- **开 prune**：资源删除仍是手工，等两个 manifest 进 git 后做一次"删掉 manifest 集群里跟着消失"的演示
+- **self-hosted runner / Trivy / Image Updater**：消掉 GHCR 慢腿、补上镜像扫描、让 image tag 自动回写 git
+- **灰度发布**：读者会不会看见 404，滚动之外的第二种发布姿势
 
 ## 相关栏目
 

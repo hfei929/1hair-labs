@@ -23,6 +23,15 @@ keywords:
 !!! tip "先看监控，再谈优化"
     没有监控数据的优化就像蒙着眼睛开车。强烈建议先掌握 [系统监控](../base-system/system-monitoring.md) 的基础知识，拿到 CPU、内存、磁盘、网络的基线数据后，再进入本文的优化环节。详细的内核参数调优请参考 [Linux 系统性能优化](performance-optimization.md)。
 
+## 栏目导航
+
+| 文章 | 主题 | 解决什么问题 |
+|---|---|---|
+| **本文** | USE / TSA 方法论、四大资源维度与工具速查 | 建立分析与排障框架 |
+| [系统性能优化](performance-optimization.md) | CPU / 内存 / IO / 网络调优实践 | 拿到数据后怎么调 |
+| [CPU 深度解析](cpu-deep-dive.md) | Load Average、上下文切换、steal time | CPU 指标为什么反直觉 |
+| [内存深度解析](memory-deep-dive.md) | Buffer / Cache、Swap、OOM Killer | 内存去哪了、为什么被杀 |
+
 ---
 
 ## 性能优化的核心思维

@@ -1,0 +1,108 @@
+# waline: StatefulSet + headless Service + UI NodePort
+# wl-secret 不在本仓（凭证灰区）：kubectl create secret generic wl-secret --from-literal=jwt-token=<random>
+# 转录自运行态 2026-11-30，有意差异: image latest->1.43.6, JWT_TOKEN->secretKeyRef
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: waline
+  namespace: hairlabs-site
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: waline
+  serviceName: waline
+  template:
+    metadata:
+      labels:
+        app: waline
+    spec:
+      containers:
+      - name: waline
+        image: 192.168.114.136/hairlabs/waline:1.43.6
+        imagePullPolicy: Always
+        ports:
+        - name: http
+          containerPort: 8360
+        env:
+        - name: SQLITE_PATH
+          value: /app/data
+        - name: AKISMET_KEY
+          value: "false"
+        - name: OAUTH_URL
+          value: http://site.hairlabs-site.svc.cluster.local/oauth-services
+        - name: JWT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: wl-secret
+              key: jwt-token
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8360
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8360
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          timeoutSeconds: 5
+          failureThreshold: 5
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        volumeMounts:
+        - name: data
+          mountPath: /app/data
+      nodeSelector:
+        kubernetes.io/hostname: worker03
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      storageClassName: ceph-rbd
+      resources:
+        requests:
+          storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: waline
+  namespace: hairlabs-site
+  labels:
+    app: waline
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: waline
+  ports:
+  - name: http
+    port: 8360
+    targetPort: 8360
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: waline-ui
+  namespace: hairlabs-site
+  labels:
+    app: waline
+spec:
+  type: NodePort
+  selector:
+    app: waline
+  ports:
+  - name: http
+    port: 8360
+    targetPort: 8360
+    nodePort: 30001

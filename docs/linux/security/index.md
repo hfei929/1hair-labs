@@ -1,9 +1,36 @@
+---
+title: Linux 安全基础：账户、权限、防火墙与纵深防御
+description: Linux 安全栏目 9 篇文章索引：账户与权限、sudo、SSH 加固、Fail2Ban、LUKS 加密、SELinux、auditd 审计与数据安全擦除。
+keywords:
+  - Linux 安全
+  - SSH 加固
+  - Fail2Ban
+  - LUKS
+  - SELinux
+  - auditd
+  - 数据擦除
+---
+
 # Linux 系统安全：筑牢防线，防患于未然
 
 系统安全是 Linux 运维中**最容易忽视却又最关键**的一环。多数攻击并非来自高深漏洞，而是源于配置疏忽、弱密码、未打补丁等低级问题。本文将从**账户安全、文件权限、防火墙、入侵检测、安全审计**等维度，介绍一套实用的安全加固方案，帮助你构建“纵深防御”体系。
 
 !!! tip "千里之堤，溃于蚁穴"
     我见过太多被入侵的案例，入口往往是一个弱密码的测试账号、一个未禁用的默认用户，或者一个777权限的临时目录。安全不是追求绝对不可破，而是**让攻击成本远大于收益**。以下每一条建议，都来自真实事故的教训。
+
+## 栏目导航
+
+| 文章 | 主题 | 加固层次 |
+|---|---|---|
+| **本文** | 账户基线、文件权限、防火墙与纵深防御 | 安全基线 |
+| [用户和权限管理](user-and-permission.md) | 用户 / 组 / ACL / 文件权限 | 身份与访问 |
+| [sudo 权限管理](sudo-best-practices.md) | sudoers 语法、命令别名与最小权限 | 提权控制 |
+| [SSH 安全加固](ssh-hardening.md) | 密钥认证、禁密码登录、端口与访问限制 | 远程入口 |
+| [Fail2Ban 防暴力破解](fail2ban.md) | SSH / HTTP / MySQL 防护与自定义 Jail | 入侵阻断 |
+| [LUKS 磁盘加密](luks-encryption.md) | LUKS2、keyfile / TPM / Clevis 与恢复 | 数据加密 |
+| [SELinux 实践](selinux-practice.md) | 模式、上下文、布尔值与 audit2allow | 强制访问控制 |
+| [auditd 审计系统](auditd.md) | 审计规则、ausearch / aureport 与合规报告 | 行为审计 |
+| [数据删除与安全擦除](data-deletion-and-secure-erasure.md) | inode、MFT、SSD TRIM 与安全销毁 | 数据生命周期 |
 
 ---
 

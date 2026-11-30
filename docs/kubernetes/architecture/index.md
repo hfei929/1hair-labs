@@ -1,8 +1,31 @@
+---
+title: Kubernetes 架构原理总览：控制面、节点、网络与存储
+description: 从 Control Plane、Worker Node、网络、存储与 API 资源五个层面总览 Kubernetes 架构，并给出 36 篇原理文章的阅读入口与学习顺序。
+keywords:
+  - Kubernetes 架构
+  - Control Plane
+  - API Server
+  - kubelet
+  - CNI
+  - PV PVC
+  - 云原生
+---
+
 # Kubernetes 架构原理总览
 
 ## 概述
 
 Kubernetes 是一个开源的容器编排平台，采用分布式的微服务架构。整个系统分为 **Control Plane（控制平面）** 和 **Worker Nodes（工作节点）** 两大部分，通过分布式设计、声明式配置和自动化管理，实现容器应用的高可用和自动扩展。
+
+## 专题导航
+
+| 子专题 | 篇数 | 核心问题 | 入口 |
+|---|---|---|---|
+| Control Plane | 5 | 集群如何做决策、状态存在哪里 | [专题首页](control-plane/index.md) |
+| Node & Runtime | 7 | Pod 到底是谁创建、容器如何真正跑起来 | [专题首页](node/index.md) |
+| Network | 9 | 一个请求从 DNS 到 Pod 到底走了哪条路 | [专题首页](network/index.md) |
+| Storage | 10 | PV / PVC / StorageClass 谁管谁，数据落在哪 | [专题首页](storage/index.md) |
+| API 资源 | 5 | 工作负载、安全、服务与辅助资源如何协作 | [工作负载](resources/workloads.md) |
 
 ## 整体架构图
 

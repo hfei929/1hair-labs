@@ -55,7 +55,7 @@ flowchart TB
 | 支柱 | 解决的问题 | 核心工具 | 本栏目 |
 | :---: | --- | --- | :---: |
 | **Metrics** | 系统现在状态如何？是否异常？ | Prometheus + Grafana | ✅ |
-| **Logs** | 发生了什么事件？为什么出错？ | Loki + Promtail | ✅ |
+| **Logs** | 发生了什么事件？为什么出错？ | Loki + Alloy / Promtail | ✅ |
 | **Traces** | 请求在哪一步卡住了？ | Tempo / Jaeger | ✅ |
 
 ---
@@ -75,7 +75,7 @@ flowchart TB
 
 | 文章 | 说明 |
 | --- | --- |
-| [Loki 日志聚合](loki.md) | 架构、Promtail 采集、LogQL 查询、Grafana 集成 |
+| [Loki 日志聚合](loki.md) | 架构、Promtail 采集、LogQL 查询、Grafana 集成；生产实测使用 Alloy，见下方 Lab 文章 |
 
 ### Traces 支柱
 
@@ -89,6 +89,23 @@ flowchart TB
 | --- | --- |
 | [OpenTelemetry](opentelemetry.md) | 统一采集标准、Collector、自动埋点 |
 | [SLO / SLI / Error Budget](slo-sli.md) | 可靠性工程、错误预算、发布决策 |
+
+---
+
+## 实战与故障复盘
+
+原理之外，Lab 实验室记录了一整套真实装机与翻案过程。想先看"监控是怎么骗人的"，从这几篇开始：
+
+| 文章 | 现象 | 核心结论 |
+|---|---|---|
+| [K8s 监控装了 98 天：9 个 target 从第一天就是红的](../lab/k8s-monitoring-red-from-day-one.md) | 控制面 target 长期 down，Alertmanager receiver 是 `"null"` | 监控装好 ≠ 看得见；58 个 up 也可能藏着假象 |
+| [Alertmanager 告警 25 天没人收到](../lab/k8s-alerts-ignored-for-25-days.md) | null receiver、协议不兼容、HTTP 200 假成功 | 告警发出 ≠ 收到，要用回执验收 |
+| [Alertmanager SMTP 邮件告警实测](../lab/k8s-alerts-email-channel-test.md) | QQ 邮箱通道 | 邮件端到端只比飞书慢 1.4 秒 |
+| [Prometheus P99 实测：apiserver 延迟 60 秒整](../lab/p99-apiserver-latency-60s.md) | P99 顶在 60 秒 | WATCH 长连接把分位数推进最后一个有限桶 |
+| [apiserver 盲区：三台 master 只看得见一台](../lab/apiserver-blind-spot.md) | 一个 target 且 `up=1`，持续 149 天 | Endpoints 缺失 + kubeadm `advertise-address` 单 master 假设 |
+| [Grafana 第一次认真打开](../lab/grafana-first-open-blind-spot.md) | 28 个仪表盘盲区期间照样绿 | 盲区的形状只是实例下拉框少两行 |
+| [Loki 从零装机](../lab/loki-from-zero.md) | Alloy 采集、ring 500、PVC 持久化 | 日志的三层记忆与 StatefulSet 删 PVC 风险 |
+| [Mimir 从零装机](../lab/mimir-from-zero.md) | 114 天指标只活在 emptyDir | remote_write 七层断链与 compactor / deletion-mark 生命周期 |
 
 ---
 

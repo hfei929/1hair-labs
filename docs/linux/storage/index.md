@@ -23,6 +23,17 @@ keywords:
 !!! tip "配套实战文章"
     本文侧重**概念梳理和架构理解**。具体的命令操作（fdisk 分区、mkfs 格式化、mount 挂载、LVM 配置等）请参考 [Linux 存储管理](storage.md)，那里有从零开始的完整实战。
 
+## 栏目导航
+
+| 文章 | 主题 | 适合什么时候读 |
+|---|---|---|
+| **本文** | 存储五层体系、分区表、文件系统与 LVM 概念 | 先建立整体认知 |
+| [Linux 存储管理](storage.md) | 磁盘、分区、文件系统与挂载 | 需要基础操作时 |
+| [磁盘挂载与 LVM 配置](disk-mount-lvm.md) | 新盘 → 分区 → 格式化 → 挂载 → 在线扩容 | 第一次给服务器加盘 |
+| [文件系统原理](filesystem-internals.md) | inode、ext4 / XFS、日志、COW 与快照 | 想理解底层机制 |
+| [LVM 进阶实战](lvm-practice.md) | 快照、缩容、换盘、条带化与灾难恢复 | 生产环境调整存储 |
+| [NFS 服务安装（Debian 13）](nfs-server-debian13.md) | exports、NFSv3/v4、autofs 与 K8s 前置准备 | 搭建共享存储 |
+
 ---
 
 ## Linux 存储五层体系

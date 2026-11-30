@@ -1,6 +1,40 @@
+---
+title: Linux 基础主页：入门、命令、进程、systemd 与系统管理
+description: Linux 基础栏目 15 篇文章索引：目录结构、常用命令、进程管理、systemd、定时任务、软件包、系统监控、日志、NTP、启动流程、内核模块、备份恢复、容器底层原理与故障排除。
+keywords:
+  - Linux 入门
+  - Linux 命令
+  - systemd
+  - 进程管理
+  - 定时任务
+  - 系统监控
+  - 日志管理
+  - NTP
+---
+
 # Linux 与系统安装简介：什么是 Linux，以及它如何工作？
 
 如果你刚接触 Linux，可能会被“发行版”、“内核”、“命令行”这些术语搞得晕头转向。本文将从零开始，用通俗的语言解释 Linux 的核心概念，并帮助你选择第一个适合自己的发行版。
+
+## 栏目导航
+
+| 文章 | 主题 |
+|---|---|
+| [Linux 目录结构](linux-directory-structure.md) | FHS 标准与各目录用途 |
+| [Linux 常用命令](common-commands.md) | 日常运维高频命令 |
+| [Linux 完整命令参考](all-commands.md) | 按功能分类的命令速查 |
+| [进程管理](process-management.md) | 生命周期、信号、nice、cgroup 与僵尸进程 |
+| [systemd 服务管理](systemd-explained.md) | Unit、systemctl、journal、Timer 与 Target |
+| [定时任务](scheduled-tasks.md) | Cron、Anacron 与 Systemd Timer |
+| [软件包管理](package-management.md) | apt / yum / dnf / dpkg / rpm |
+| [系统监控](system-monitoring.md) | top / htop / iostat / vmstat |
+| [系统日志管理](log-management.md) | journald / rsyslog / 日志轮转 |
+| [NTP 时间同步原理](ntp-explained.md) | 时钟层级、四时间戳与 Chrony |
+| [启动流程](boot-process.md) | UEFI、GRUB2、initramfs 与 systemd |
+| [内核模块管理](kernel-modules.md) | modprobe、sysctl 与 DKMS |
+| [备份与恢复](backup-strategies.md) | rsync、tar、dd 与裸机恢复 |
+| [容器底层原理](container-internals.md) | Namespace 与 Cgroup 动手实验 |
+| [系统故障排除](troubleshooting.md) | 常见系统故障定位方法 |
 
 ---
 

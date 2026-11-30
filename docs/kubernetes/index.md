@@ -19,95 +19,77 @@ Kubernetes 是当前云原生领域最重要的基础设施平台之一，也是
 
 👉 [K8s 从入门到上线完整路线](K8s-beginner-to-production.md) — 一篇讲清从"听说过 K8s"到"能独立上线项目"的完整路径，包含学习顺序、实战路线和避坑指南。
 
-按阶段选择阅读：
-
 | 你的阶段 | 推荐阅读 |
 |---|---|
 | 新手（第 1~3 阶段） | Linux 基础 → Docker → K8s 核心对象（Pod / Deployment / Service） |
 | 进阶（第 4~5 阶段） | ConfigMap / Ingress / HPA / Prometheus 监控 |
-| 提升（第 6~7 阶段） | 实战项目 → 高可用架构 → 生产上线 |
+| 提升（第 6~7 阶段） | 生产实践 → 高可用架构 → [应用交付](../delivery/index.md) → 上线 |
 
 ---
 
 ## 内容索引
 
-### 控制平面
-理解控制平面是理解 Kubernetes 工作机制的第一层入口，核心在于“集群如何做决策和维护期望状态”。
+### 架构原理
+
+理解架构是理解 Kubernetes 一切行为的前提。先读 [架构原理总览](architecture/index.md)，再按五个子专题展开，目前共 36 篇正文。
+
+| 子专题 | 篇数 | 内容 | 入口 |
+|---|---|---|---|
+| Control Plane | 5 | API Server、Scheduler、Controller Manager、etcd，以及"为什么不能直接改 etcd" | [进入](architecture/control-plane/index.md) |
+| Node & Runtime | 7 | Worker Node、Pod 生命周期、kubelet SyncLoop、CRI、containerd 到 runc | [进入](architecture/node/index.md) |
+| Network | 9 | CNI、Service、Ingress、Calico BGP、ClusterIP 链路、CoreDNS、SNAT | [进入](architecture/network/index.md) |
+| Storage | 10 | PV/PVC/StorageClass、CSI、供应模式、回收、扩容、快照与克隆 | [进入](architecture/storage/index.md) |
+| API 资源 | 5 | [工作负载](architecture/resources/workloads.md) · [API 资源](architecture/resources/api-resources.md) · [安全资源](architecture/resources/security.md) · [服务资源](architecture/resources/server-resources.md) · [其他资源](architecture/resources/other-resources.md) | [资源总览](architecture/resources/workloads.md) |
+
+重点文章：
 
 | 文章 | 说明 |
 |---|---|
-| [Control Plane 专题](architecture/control-plane/index.md) | API Server、Scheduler、Controller Manager、ETCD 的统一入口 |
-| [API Server](architecture/control-plane/api-server.md) | 集群统一入口，所有操作经过这里 |
-| [ETCD](architecture/control-plane/etcd.md) | 集群状态存储，唯一有状态组件 |
-| [Scheduler](architecture/control-plane/scheduler.md) | Pod 调度决策 |
-| [Controller Manager](architecture/control-plane/controller-manager.md) | 控制循环与状态协调 |
- | [Control Plane 专题](architecture/control-plane/index.md) | API Server、Scheduler、Controller Manager、ETCD 的统一入口 |
- | [API Server](architecture/control-plane/api-server.md) | 集群统一入口，所有操作经过这里 |
- | [ETCD](architecture/control-plane/etcd.md) | 集群状态存储，唯一有状态组件 |
- | [Scheduler](architecture/control-plane/scheduler.md) | Pod 调度决策 |
- | [Controller Manager](architecture/control-plane/controller-manager.md) | 控制循环与状态协调 |
-| 文章 | 说明 |
-|---|---|
-| [Node & Runtime 专题](architecture/node/index.md) | Worker Node、Pod 生命周期、kubelet 与运行时的统一入口 |
-| [Worker Node 架构](architecture/node/worker-node.md) | 节点层的职责与整体执行链路 |
-| [Pod 生命周期](architecture/node/pod-lifecycle.md) | 从 Pending 到 Running 的完整生命周期 |
-| [Kubelet](architecture/node/kubelet.md) | 节点代理，管理 Pod 生命周期 |
-| [Kubelet SyncLoop](architecture/node/kubelet-syncloop.md) | kubelet 如何持续调谐 Pod 状态 |
- | [Node & Runtime 专题](architecture/node/index.md) | Worker Node、Pod 生命周期、kubelet 与运行时的统一入口 |
-| [CRI gRPC 调用详解](architecture/node/cri-grpc-deep.md) | kubelet 与运行时之间的接口细节 |
-| [containerd 创建容器全过程](architecture/node/containerd-from-cri-to-runc.md) | 从 CRI 到 runc 的完整执行路径 |
-| [Kube Proxy](architecture/network/kube-proxy.md) | 服务发现与流量转发 |
+| [API Server](architecture/control-plane/api-server.md) | 集群统一入口：认证、鉴权、准入与 Watch |
+| [etcd](architecture/control-plane/etcd.md) | Raft、Leader 选举与集群状态存储 |
+| [Pod 生命周期源码解析](architecture/node/pod-lifecycle.md) | 从 kubectl create 到容器真正运行 |
+| [Kubelet SyncLoop](architecture/node/kubelet-syncloop.md) | Reflector、PodWorkers 与 SyncPod 调谐循环 |
+| [一行 curl 的完整旅程](architecture/network/curl-full-link.md) | DNS → iptables → conntrack → Calico 全链路 |
+| [PV、PVC、StorageClass](architecture/storage/pv-pvc-storageclass.md) | 三个对象到底谁管谁 |
 
-### 网络
-
-Kubernetes 网络是很多问题的根源，也是理解 Service、Ingress、CNI 的基础。
- | [Network 专题](architecture/network/index.md) | 网络模型、CNI、Service 与 Ingress 的统一入口 |
- | [Kubernetes 网络模型](architecture/network/index.md) | Pod 网络、Service 网络与节点网络 |
-|---|---|
-| [Network 专题](architecture/network/index.md) | 网络模型、CNI、Service 与 Ingress 的统一入口 |
-| [Kubernetes 网络模型](architecture/network/index.md) | Pod 网络、Service 网络与节点网络 |
-| [CNI](architecture/network/cni.md) | 容器网络接口与主流插件 |
-| [Ingress](architecture/network/ingress.md) | 七层流量入口与 Ingress Controller |
-
-### 存储
+### 部署实战
 
 | 文章 | 说明 |
 |---|---|
-| [Storage 专题](architecture/storage/index.md) | PV / PVC / StorageClass / CSI 的统一入口 |
-| [存储系统](architecture/storage/index.md) | PV / PVC / StorageClass |
-| [CSI](architecture/storage/csi-nfs-components.md) | 容器存储接口与驱动 |
-
-### 资源与安全
-
-| 文章 | 说明 |
-|---|---|
-| [Workloads](architecture/resources/workloads.md) | Pod / Deployment / StatefulSet / DaemonSet |
-| [API Resources](architecture/resources/api-resources.md) | 集群 API 资源全景 |
-| [Server Resources](architecture/resources/server-resources.md) | 节点资源与容量管理 |
-| [Other Resources](architecture/resources/other-resources.md) | 其他集群资源 |
-| [安全机制](architecture/resources/security.md) | RBAC / SecurityContext / Pod Security |
+| [Docker 与 Docker Compose](practice/docker.md) | 容器运行时基础 |
+| [单 Master 集群部署](practice/single-master-deployment.md) | 从零搭建第一套 K8s 集群（撰写中） |
+| [从单 Master 到 HA](practice/single-master-to-ha.md) | 一次架构演进的完整思考 |
+| [HA 集群实践](practice/ha-cluster.md) | HAProxy + Keepalived + 3 Master 落地 |
+| [集群升级实战](practice/cluster-upgrade.md) | 1.34 → 1.36 零停机升级与回滚 |
 
 ### 最佳实践
 
 | 文章 | 说明 |
 |---|---|
-| [单 Master 集群部署](practice/single-master-deployment.md) | 从零搭建第一套 K8s 集群 |
-| [Docker 与 K8s](practice/docker.md) | 容器运行时与 K8s 的关系 |
-| [从单 Master 到 HA](practice/single-master-to-ha.md) | 单 Master 升级高可用 |
-| [HA 集群实践](practice/ha-cluster.md) | HAProxy + Keepalived + 3 Master 部署 |
-| [Requests vs Limits](practice/requests-vs-limits.md) | 调度信号与运行时限制的区别 |
-| [资源优化](practice/resource-optimization.md) | 集群资源调优方法 |
-| [集群升级](practice/cluster-upgrade.md) | K8s 版本升级流程与风险 |
-| [kubectl drain](practice/kubectl-drain.md) | 节点维护操作 |
-| [10 条实战经验](practice/10-takeaways.md) | 生产环境踩坑总结 |
+| [从入门到生产](K8s-beginner-to-production.md) | 学习顺序、实战路线与避坑指南 |
+| [Requests vs Limits](practice/requests-vs-limits.md) | 调度信号与运行时限制的区别，含 1.36 新特性 |
+| [计算资源优化](practice/resource-optimization.md) | 用 Prometheus + Grafana 定位限流、OOM 与浪费 |
+| [kubectl drain 到底做了什么](practice/kubectl-drain.md) | Eviction API、PDB 与节点维护 |
+| [完整部署私有云经验总结](practice/10-takeaways.md) | 生产环境踩坑总结 |
 
-### 工具
+### 工具生态
 
 | 文章 | 说明 |
 |---|---|
 | [K9s](tools/k9s.md) | 终端 K8s 管理工具 |
 | [Headlamp](tools/headlamp.md) | Web UI 集群管理工具 |
-| [KYAML](tools/kyaml.md) | K8s 更安全的 YAML 方言与格式化工具 |
+| [KYAML](tools/kyaml.md) | K8s 1.36 的 YAML 约束与格式化实测 |
+
+### 故障与实战
+
+架构文章讲"应该怎样"，实验和交付文章讲"实际会怎样"：
+
+| 专栏 | 内容 |
+|---|---|
+| [Lab 实验室](../lab/index.md) | 23 篇实测：etcd 备份恢复、监控盲区、告警失联、滚动发布、Ceph OSD、NetworkPolicy、Gateway API |
+| [应用交付](../delivery/index.md) | 5 篇影子站实录：CI 构建、Waline 落地、滚动发布、慢写排查、ArgoCD GitOps |
+| [可观测性](../observability/index.md) | Prometheus / Grafana / Alertmanager / Loki / Tempo / SLO |
+| [故障排查](../troubleshooting/index.md) | 按故障域整理的案例库：控制面、监控告警、网络入口、存储、交付与 Linux |
 
 ---
 
@@ -121,7 +103,7 @@ flowchart TD
     D --> E[安全<br>RBAC · SecurityContext]
     E --> F[部署实践<br>单 Master → HA]
     F --> G[资源管理<br>Requests · Limits · 调优]
-    G --> H[运维<br>升级 · 节点维护 · 故障排查]
+    G --> H[发布与运维<br>CI/CD · GitOps · 故障排查]
 
     style A fill:#e0e7ff,stroke:#4f46e5
     style B fill:#dbeafe,stroke:#2563eb
@@ -139,10 +121,12 @@ flowchart TD
 
 ## 后续计划
 
+已经写过的不再重复，剩余方向：
+
 | 方向 | 规划内容 |
 |---|---|
-| 网络 | 网络流量全链路解析、NetworkPolicy 实践、Service Mesh |
-| 存储 | 本地存储 vs 网络存储、存储性能测试 |
-| 运维 | ETCD 备份与恢复演练、集群灾备方案 |
+| 网络 | Service Mesh、Gateway API 生产化、Ingress 迁移 |
+| 存储 | Ceph / Rook 生产化、备份与灾备、存储性能测试 |
+| 调度 | Pod Pending、亲和性冲突、QoS 与驱逐 |
 | 安全 | Pod Security Standards、镜像扫描、OPA Gatekeeper |
-| 可观测性 | 与 Prometheus / Grafana / Loki 集成实践 |
+| 多集群 | Cluster API、集群灾备与联邦管理 |

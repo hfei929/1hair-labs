@@ -23,6 +23,16 @@ keywords:
 !!! tip "配套实战文章"
     本文侧重**概念梳理和思维框架**。具体的命令操作（配置 IP、管理路由、设置防火墙等）请参考 [Linux 网络管理](network.md)，那里有完整的命令示例和实战练习。
 
+## 栏目导航
+
+| 文章 | 主题 | 什么时候读 |
+|---|---|---|
+| **本文** | TCP/IP 协议栈、接口、路由、DNS 与排障框架 | 先建立全局认知 |
+| [Linux 网络管理](network.md) | IP 配置、接口、路由与排障命令 | 需要动手配置时 |
+| [隧道与覆盖网络](vxlan-and-tunnel.md) | VXLAN、GRE、WireGuard 与 netns | 理解跨主机通信与 K8s 网络 |
+| [iptables / nftables 深度实战](iptables-nftables-deep.md) | 五链四表、NAT、连接追踪 | 写规则、查 NAT、理解 Service |
+| [conntrack 命令详解](conntrack-command-guide.md) | 连接追踪表、ORIGINAL/REPLY 与容量调优 | 排查 NAT 与连接耗尽 |
+
 ---
 
 ## Linux 网络协议栈

@@ -35,7 +35,7 @@ hide:
 | 安全加固 | RBAC → Pod Security Standards → 网络策略 → 镜像扫描 |
 | 生产验收 | HA 故障演练 → 资源压力测试 → 集群健康检查 |
 
-> 关联专栏：[环境准备](../deployment/tutorials.md) · [Kubernetes](../kubernetes/index.md) · [可观测性](../observability/index.md) · [Lab 实验室](../lab/index.md)
+> 关联专栏：[环境准备](../deployment/tutorials.md) · [Kubernetes](../kubernetes/index.md) · [可观测性](../observability/index.md) · [Lab 实验室](../lab/index.md) · [应用交付](../delivery/index.md)
 
 ### 可观测性平台建设
 
@@ -45,11 +45,11 @@ hide:
 |---|---|
 | 指标体系 | Prometheus 部署 → Exporter 采集 → PromQL → Grafana 仪表盘 |
 | 告警体系 | Alertmanager 路由 → 告警分级 → SLO 告警 → 噪音治理 |
-| 日志体系 | Loki + Promtail → 日志采集 → 日志查询与关联 |
+| 日志体系 | Loki + Alloy / Promtail → 日志采集 → 日志查询与关联 |
 | 链路追踪 | Tempo / Jaeger → OpenTelemetry 接入 → 请求全链路 |
 | 统一界面 | Grafana 数据源整合 → 指标 / 日志 / 链路联动查询 |
 
-> 关联专栏：[可观测性](../observability/index.md) · [Kubernetes](../kubernetes/index.md)
+> 关联专栏：[可观测性](../observability/index.md) · [Kubernetes](../kubernetes/index.md) · [Lab 监控与告警实录](../lab/k8s-monitoring-red-from-day-one.md)
 
 ### GPU 算力平台建设方案（脱敏版）
 
@@ -76,7 +76,7 @@ hide:
 | 数据保护 | 备份策略 → Velero → ETCD 备份恢复 |
 | 运维自动化 | Ansible 配置管理 → GitOps 工作流 |
 
-> 关联专栏：[环境准备](../deployment/tutorials.md) · [Linux](../linux/index.md) · [Lab 实验室](../lab/index.md)
+> 关联专栏：[环境准备](../deployment/tutorials.md) · [Linux](../linux/index.md) · [虚拟化](../virtualization/index.md) · [Lab 实验室](../lab/index.md)
 
 ---
 
@@ -84,12 +84,13 @@ hide:
 
 解决方案专栏的内容依赖其他专栏的积累。当前进度如下：
 
-| 方案 | 前置条件 | 状态 |
+| 方案 | 已有素材 | 状态 |
 |---|---|---|
-| GPU 算力平台建设方案（脱敏版） | Kubernetes / GPU / 存储 / 监控基础 | ✅ 已发布 |
-| K8s 生产集群搭建 | 部署教程 + HA 实践 + 故障演练 | 📋 规划中 |
-| 可观测性平台建设 | Prometheus / Grafana / Alertmanager 教程 | 📋 规划中 |
-| HomeLab 基础设施 | 虚拟化 + Linux + Docker 教程 | 📋 规划中 |
+| [GPU 算力平台建设方案（脱敏版）](gpu-k8s-platform-solution.md) | GPU on K8s、资源调度、存储与监控规划 | ✅ 已发布 |
+| K8s 生产集群搭建 | [环境准备](../deployment/tutorials.md) + [HA 集群实践](../kubernetes/practice/ha-cluster.md) + [Lab 生产化改造](../lab/index.md) | 🟡 素材齐备，待整合成单篇方案 |
+| 可观测性平台建设 | [可观测性](../observability/index.md) + [Lab 监控/告警/日志/长期存储](../lab/index.md) | 🟡 素材齐备，待整合成单篇方案 |
+| 应用交付流水线 | [应用交付](../delivery/index.md)：CI → 镜像 → 滚动发布 → ArgoCD GitOps | 🟡 已有完整系列，可升级为方案模板 |
+| HomeLab 基础设施 | [虚拟化](../virtualization/index.md) + [Linux](../linux/index.md) + [环境准备](../deployment/tutorials.md) | 📋 规划中 |
 
 当各专栏基础教程补齐后，解决方案将进入更完整的系列化编写阶段。届时每个方案都会配合架构图、配置文件和验证步骤，确保可复现、可扩展、可转交。
 

@@ -119,7 +119,7 @@ flowchart LR
 - **Jellyfin** — 家庭影音平台（教程规划中）
 - **Nextcloud** — 私有云盘（教程规划中）
 - **GitLab** — 私有代码仓库（教程规划中）
-- **Harbor** — 镜像仓库（教程规划中）
+- **Harbor** — 镜像仓库 → [查看 Harbor 内网仓库实战](../delivery/ci-lightup.md)
 
 ---
 

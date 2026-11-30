@@ -34,6 +34,15 @@ user@hostname:~$
     -   会几条命令但想系统理解 Shell 机制的进阶者
     -   需要编写 Shell 脚本进行自动化运维的开发者
 
+## 栏目导航
+
+| 文章 | 主题 | 典型场景 |
+|---|---|---|
+| **本文** | Bash / Zsh、变量、重定向、管道与脚本编程 | 从命令行到写脚本 |
+| [文本处理三剑客](text-processing.md) | grep / sed / awk 与正则 | 日志分析、批量替换 |
+| [jq 命令详解](jq-command-guide.md) | JSON 过滤器、管道与函数 | 处理 API 返回与 K8s 输出 |
+| [yq 命令详解](yq-command-guide.md) | YAML / JSON 处理 | Kubernetes 配置自动化 |
+
 ---
 
 ## 什么是 Shell？

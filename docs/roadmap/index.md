@@ -290,6 +290,7 @@ mindmap
 | [HA 集群部署](../kubernetes/practice/ha-cluster.md) | 高可用架构实践 |
 | [集群升级](../kubernetes/practice/cluster-upgrade.md) | 生产环境滚动升级 |
 | [10 个要点](../kubernetes/practice/10-takeaways.md) | 生产环境关键经验总结 |
+| [虚拟化技术全景](../virtualization/index.md) | 企业数据中心与自建集群的底层平台 |
 
 **学完后你应该能够：**
 
@@ -311,6 +312,16 @@ mindmap
 - Gateway API
 - Platform Engineering
 - AI Infrastructure on K8s
+
+**推荐阅读：**
+
+| 文章 | 说明 |
+|---|---|
+| [应用交付：从 CI 到 GitOps](../delivery/index.md) | GitHub Actions → GHCR/Harbor → 滚动发布 → ArgoCD 的 5 篇完整实录 |
+| [影子站进 GitOps](../delivery/gitops-drift-20min.md) | automated 与 selfHeal 的边界、漂移修复与依赖显式化 |
+| [Gateway API 装机实录](../lab/gateway-api-installation.md) | Envoy Gateway 与 ingress-nginx 双门同框 |
+| [NetworkPolicy 实战](../lab/networkpolicy-lockdown.md) | deny-all、白名单与 DNS 例外 |
+| [GPU 算力平台建设方案](../solutions/gpu-k8s-platform-solution.md) | GPU on K8s 的分阶段建设思路 |
 
 > 解决方案专题持续建设中，后续会补充更多企业级实践内容。
 
@@ -437,11 +448,14 @@ click H "/solutions/"
 
 | 实验内容 | 说明 |
 |---|---|
-| [Pod OOM 测试](../lab/pod-oom-test.md) | 内存溢出问题的复现与分析 |
-| [CPU 压力测试](../lab/cpu-stress-test.md) | CPU 节流与资源限制验证 |
-| [故障转移测试 1](../lab/failover-test-1.md) | 节点故障场景下的 Pod 迁移 |
-| [故障转移测试 2](../lab/failover-test-2.md) | 控制平面故障的影响范围 |
-| [故障转移测试 3](../lab/failover-test-3.md) | 存储故障与数据一致性 |
+| [Pod OOM 测试](../lab/pod-oom-test.md) | 内存溢出、OOMKilled 与 CrashLoopBackOff |
+| [CPU 压力测试](../lab/cpu-stress-test.md) | CPU 打满后的指标变化与业务影响 |
+| [故障转移测试 1](../lab/failover-test-1.md) | 一台 Master 宕机后的集群表现 |
+| [故障转移测试 2](../lab/failover-test-2.md) | Keepalived + HAProxy 整机宕机与 VIP 漂移 |
+| [故障转移测试 3](../lab/failover-test-3.md) | etcd 多数派失效后控制平面与数据平面的边界 |
+| [API Server 全挂](../lab/api-server-all-down.md) | 控制面冻结后，已有 Pod 还能活多久 |
+| [etcd 备份与恢复](../lab/etcd-backup-restore.md) | 删掉一台 master 的数据后如何救回集群 |
+| [生产化改造系列](../lab/index.md) | 监控、告警、日志、长期存储与 Ceph 的 11 篇实测 |
 
 👉 [进入故障实验室](../lab/index.md)
 
