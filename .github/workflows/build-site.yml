@@ -15,10 +15,11 @@ jobs:
           echo "GitHub trigger SHA: $GITHUB_SHA"
 
       - name: Install MkDocs
-        run: pip3 install --break-system-packages mkdocs-material mkdocs-minify-plugin mkdocs-glightbox
+        run: python3 -m pip install --break-system-packages mkdocs-material mkdocs-minify-plugin mkdocs-glightbox
 
       - name: Build site
-        run: mkdocs build
+        run: python3 -m mkdocs build
+
       - name: Build image
         run: |
           printf 'server {\n  listen 80;\n  server_name _;\n  root /usr/share/nginx/html;\n  index index.html;\n  error_page 404 /404.html;\n\n  location /oauth-services {\n    default_type application/json;\n    return 200 \x27{"services":[]}\x27;\n  }\n}\n' > nginx-site.conf
