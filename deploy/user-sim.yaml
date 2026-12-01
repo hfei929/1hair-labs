@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-sim
+  namespace: hairlabs-site
+  labels:
+    app: user-sim
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-sim
+  template:
+    metadata:
+      labels:
+        app: user-sim
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker03
+      containers:
+      - name: user-sim
+        image: 192.168.114.136/hairlabs/user-sim:sha-ba615a151b6e47e8e60c4fd536a14ea777c9b70d
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: USER_SIM_READ_URL
+          value: http://site.hairlabs-site.svc.cluster.local/
+        - name: USER_SIM_WRITE_URL
+          value: http://waline.hairlabs-site.svc.cluster.local:8360/api/comment
+        - name: USER_SIM_WRITE_PAGE
+          value: /delivery/ci-lightup/
+        ports:
+        - containerPort: 8000
+          name: metrics
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 8000
+          periodSeconds: 5
+        resources:
+          limits:
+            memory: 96Mi
+          requests:
+            cpu: 10m
+            memory: 32Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-sim
+  namespace: hairlabs-site
+  labels:
+    app: user-sim
+spec:
+  type: ClusterIP
+  clusterIP: 10.98.152.218
+  selector:
+    app: user-sim
+  ports:
+  - name: metrics
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: user-sim
+  namespace: hairlabs-site
+  labels:
+    app: user-sim
+    release: prometheus
+spec:
+  endpoints:
+  - interval: 30s
+    port: metrics
+  namespaceSelector:
+    matchNames:
+    - hairlabs-site
+  selector:
+    matchLabels:
+      app: user-sim
