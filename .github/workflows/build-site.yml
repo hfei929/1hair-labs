@@ -1,8 +1,6 @@
 name: build-site
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 jobs:
   build:
     runs-on: [self-hosted, harbor-vm]
