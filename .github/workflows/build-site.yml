@@ -7,10 +7,13 @@ jobs:
     steps:
       - name: Checkout from gitea
         run: |
-          rm -rf "$GITHUB_WORKSPACE" && mkdir -p "$GITHUB_WORKSPACE"
-          git clone --depth 1 http://192.168.114.136:3000/hfei/1hair-labs.git .
+          cd /tmp
+          rm -rf "$GITHUB_WORKSPACE"
+          git clone --depth 1 http://192.168.114.136:3000/hfei/1hair-labs.git "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
           git log -1 --format='gitea HEAD: %h %s'
           echo "GitHub trigger SHA: $GITHUB_SHA"
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
