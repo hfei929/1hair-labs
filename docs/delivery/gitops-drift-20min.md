@@ -264,9 +264,9 @@ waline 陪葬案值得单独拎出来讲，因为它暴露的是 GitOps 的边�
 - **间歇性黑洞的重试就是标准答案**。github 直连不稳就 mirror 进内网（gitea），别让 reconciliation loop 赌网络。
 - **GitOps 管不到 git 外的依赖**。git 是唯一真相的前提是真相都在 git 里——没 git 化的应用，连依赖它的东西出事都不知道。
 
-## 系列盘点：从 54 秒构建到 git push 即部署
+## 主线盘点：从 54 秒构建到 git push 即部署
 
-应用交付系列到此收官。规划时排了六篇，实际成文五篇——原计划的③Harbor 复活记，素材最终拆进了④的 14.7KB 悬案和⑤的慢腿叙事，单篇不再单独成文。回头看这五篇，其实是一条链的五个环节，每一篇解决"上一环节跑通之后的下一个真问题"：
+应用交付系列主线到此收官（D 线的生产化补强，从[把构建厂搬进机房](self-hosted-runner.md)继续）。规划时排了六篇，主线实际成文五篇——原计划的③Harbor 复活记，素材最终拆进了④的 14.7KB 悬案和⑤的慢腿叙事，单篇不再单独成文。回头看这五篇，其实是一条链的五个环节，每一篇解决"上一环节跑通之后的下一个真问题"：
 
 ```mermaid
 flowchart TD
@@ -289,11 +289,11 @@ flowchart TD
 ## 挂账与下一程
 
 - **waline/user-sim git 化**：⑥只做了 site 最小闭环，waline 陪葬案就是它们没 git 化的代价。把两个 manifest 抄进 deploy/，隐式依赖变显式。
-- **D1 self-hosted runner / D2 Trivy 镜像扫描 / Image Updater**：Phase D 规划里砍出⑥范围的三项， Runner 能消掉 GHCR 慢腿（构建-推送全内网化），Trivy 是 DevSecOps 的入场券，Image Updater 则能自动改 git 里的 image tag——正好接上本篇 pin sha 的做法。
+- **D1 self-hosted runner（已完成）**：见[把构建厂搬进机房](self-hosted-runner.md)，构建与推送全内网化，41 秒从源码到上架。**D2 Trivy 镜像扫描 / Image Updater** 仍在挂账：Trivy 是 DevSecOps 的入场券，Image Updater 则能自动改 git 里的 image tag——正好接上本篇 pin sha 的做法。
 - **Harbor admin 与 ArgoCD admin 密码**：初始密码都在排障路上进过聊天记录，改强密码，同族挂账两笔一起清。
 - **prune 还是没开**：资源删除现在还是手工的。等 waline/user-sim 都进 git 之后，可以开 prune 做一次"删掉 manifest 集群里跟着消失"的演示——那是下一篇的素材了。
 
-系列完结，但影子站还在跑：user-sim 每 360 秒一笔评论落进 waline，热态 3-9ms 的基线在面板上累积着；ArgoCD 每 3 分钟巡逻一次，盯着 gitea 那份图纸。以后每次 push，滚动的就是这套 GitOps 链——包括这篇正在被你读到的文章本身。
+主线完结，但影子站还在跑：user-sim 每 360 秒一笔评论落进 waline，热态 3-9ms 的基线在面板上累积着；ArgoCD 每 3 分钟巡逻一次，盯着 gitea 那份图纸。以后每次 push，滚动的就是这套 GitOps 链——包括这篇正在被你读到的文章本身。D 线已经从[把构建厂搬进机房](self-hosted-runner.md)接上：构建、镜像仓、git mirror 同住一台 VM，41 秒从源码到上架。
 
 ## 推荐阅读
 
