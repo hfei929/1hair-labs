@@ -25,14 +25,15 @@ hide:
 
 这样安排的理由很实际：**发布要有真实的消费方**。没有第二套环境接着镜像，就练不到"源码变了之后镜像怎么出去、新版本怎么上、出问题怎么退"。
 
-主线五篇从 CI 一路走到 GitOps 收官（原计划的 Harbor 复活记拆进了滚动发布与慢写排查两篇）；D 线从第六篇开始补生产化装备：第一篇把构建厂搬进机房，两个半小时的跨境搬运税清零：
+主线五篇从 CI 一路走到 GitOps 收官（原计划的 Harbor 复活记拆进了滚动发布与慢写排查两篇）；D 线从第六篇开始补生产化装备：第一篇把构建厂搬进机房，第二篇把镜像漏洞门禁接进流水线：
 
 ```mermaid
 flowchart LR
     A["源码<br/>GitHub"] --> B["自托管 runner<br/>k8s-harbor VM"]
     A -. "mirror" .-> E["gitea<br/>图纸镜像"]
     E -->|"内网 checkout"| B
-    B -->|"localhost push 7s"| D["Harbor<br/>内网 192.168.114.136"]
+    B -->|"Trivy gate 3s"| C["镜像安检<br/>CRITICAL/HIGH"]
+    C -->|"localhost push"| D["Harbor<br/>内网 192.168.114.136"]
     E --> F["ArgoCD<br/>automated + selfHeal"]
     D --> F
     F --> G["影子站<br/>worker03"]
@@ -73,14 +74,15 @@ flowchart LR
 | 4 | [哨兵报的警，凶手不在存储：一场持续 20 小时的慢写冤案](sentinel-alerts-but-culprit-not-in-storage.md) | 面板咬定 Ceph RBD，逐层排除后真凶是 Akismet 默认 key（约 1.7 秒/笔）与 OAuth middleware（约 0.3-0.55 秒/请求）两笔外网税；内网化后热态 GET 3-9ms、POST 71-75ms——面板指认 ≠ 定罪，默认联网是隐形雷区 |
 | 5 | [影子站进 GitOps：漂移挂了 20 分钟没人管，开关一开 1 秒拉回](gitops-drift-20min.md) | ArgoCD 接管后 `automated` 只响应 git 变更，纯运行时漂移挂了 20 分钟；开 `selfHeal` 后 1 秒拉平。彩蛋是回滚旧镜像拆掉 Waline 的 OAuth 路由，21 次重启——GitOps 管不到 git 外的依赖 |
 | 6 | [把构建厂搬进机房：self-hosted runner 落地记，两个半小时的搬运税归零](self-hosted-runner.md) | GHCR 跨境慢腿 8841.8 秒 → 自托管 runner 41 秒构建、localhost 推送 7 秒；exit 128（删自己脚下的目录）、exit 127（没有 trixie 产物 / PEP 668 / user PATH），以及 job Queued 不丢的 systemd 实验 |
+| 7 | [K8s 镜像上架前的安检门：Trivy 扫描进流水线，第一个拦下的是自家镜像](trivy-gate.md) | 140MB 漏洞库与 962MB Java DB 在断外网机房里的供血、超时、tmpfs 与代理源实测；自家镜像 114 个洞、nginx 1.20.0 422 个洞，CRITICAL/HIGH gate 在 39 秒流水线里拦住 bad image |
 
-> 一句话串起来：①让代码自己变成镜像，②让带记忆的应用住进集群，③让新版本换得无感，④让性能归因回到源码，⑤让 git 决定集群的状态，⑥让构建不再出国。
+> 一句话串起来：①让代码自己变成镜像，②让带记忆的应用住进集群，③让新版本换得无感，④让性能归因回到源码，⑤让 git 决定集群的状态，⑥让构建不再出国，⑦让坏产物在进仓前被拦下。
 
 ## 挂账与下一程
 
 - **waline / user-sim git 化**：GitOps 目前只做了 site 最小闭环，Waline 陪葬案就是"没进 git 的东西连死活都没人管"的代价
 - **开 prune**：资源删除仍是手工，等两个 manifest 进 git 后做一次"删掉 manifest 集群里跟着消失"的演示
-- **Trivy / Image Updater**：补上镜像扫描，让 image tag 自动回写 git
+- **镜像标签锁定 / Image Updater**：锁定依赖与基础镜像 digest；让经过 gate 的新 image tag 自动回写 git
 - **构建环境版本锁定**：内网 runner 没有"每次全新容器"的隔离，docs 没改也可能构建出不同 digest
 - **灰度发布**：读者会不会看见 404，滚动之外的第二种发布姿势
 

@@ -438,6 +438,7 @@ nav:
         - 哨兵报的警，凶手不在存储: delivery/sentinel-alerts-but-culprit-not-in-storage.md
         - 影子站进 GitOps：漂移挂了 20 分钟没人管，开关一开 1 秒拉回: delivery/gitops-drift-20min.md
         - 把构建厂搬进机房：self-hosted runner 落地记，两个半小时的搬运税归零: delivery/self-hosted-runner.md
+        - K8s 镜像上架前的安检门：Trivy 扫描进流水线: delivery/trivy-gate.md
 # -------------------------------------------------------------------------
 
     - 解决方案:

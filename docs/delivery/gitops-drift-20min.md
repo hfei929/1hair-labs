@@ -289,7 +289,9 @@ flowchart TD
 ## 挂账与下一程
 
 - **waline/user-sim git 化**：⑥只做了 site 最小闭环，waline 陪葬案就是它们没 git 化的代价。把两个 manifest 抄进 deploy/，隐式依赖变显式。
-- **D1 self-hosted runner（已完成）**：见[把构建厂搬进机房](self-hosted-runner.md)，构建与推送全内网化，41 秒从源码到上架。**D2 Trivy 镜像扫描 / Image Updater** 仍在挂账：Trivy 是 DevSecOps 的入场券，Image Updater 则能自动改 git 里的 image tag——正好接上本篇 pin sha 的做法。
+- **D1 self-hosted runner（已完成）**：见[把构建厂搬进机房](self-hosted-runner.md)，构建与推送全内网化，41 秒从源码到上架。
+- **D2 Trivy 镜像扫描（已完成）**：见[K8s 镜像上架前的安检门](trivy-gate.md)，漏洞库、Java DB 与 CRITICAL/HIGH gate 已接进 CI，坏镜像在 push 前被拦下。
+- **镜像标签自动回写（仍在挂账）**：Image Updater 仍可补上自动改 git 里的 image tag 的环节，也正好接上本篇 pin sha 的做法。
 - **Harbor admin 与 ArgoCD admin 密码**：初始密码都在排障路上进过聊天记录，改强密码，同族挂账两笔一起清。
 - **prune 还是没开**：资源删除现在还是手工的。等 waline/user-sim 都进 git 之后，可以开 prune 做一次"删掉 manifest 集群里跟着消失"的演示——那是下一篇的素材了。
 
