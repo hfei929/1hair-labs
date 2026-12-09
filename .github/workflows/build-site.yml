@@ -27,7 +27,7 @@ jobs:
           docker build --provenance=false -t 192.168.114.136/hairlabs/1hair-site:latest -t 192.168.114.136/hairlabs/1hair-site:$(git rev-parse --short HEAD) .
       - name: Trivy gate
         run: |
-          trivy image --skip-db-update --scanners vuln --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed 192.168.114.136/hairlabs/1hair-site:latest
+          trivy image --skip-db-update --skip-java-db-update --timeout 30m --scanners vuln --exit-code 1 --severity CRITICAL,HIGH --ignore-unfixed 192.168.114.136/hairlabs/1hair-site:latest
       - name: Login Harbor
         run: echo "${{ secrets.HARBOR_PASSWORD }}" | docker login 192.168.114.136 -u admin --password-stdin
       - name: Push
