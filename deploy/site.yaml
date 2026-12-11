@@ -16,7 +16,7 @@ spec:
         app: site
     spec:
       containers:
-      - image: 192.168.114.136/hairlabs/1hair-site:86824a5
+      - image: 192.168.114.136/hairlabs/1hair-site:5a8f7a2
         imagePullPolicy: Always
         lifecycle:
           preStop:
