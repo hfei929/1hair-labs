@@ -20,7 +20,7 @@ jobs:
           echo "GitHub trigger SHA: $GITHUB_SHA"
 
       - name: Install MkDocs
-        run: python3 -m pip install --break-system-packages mkdocs-material mkdocs-minify-plugin mkdocs-glightbox
+        run: python3 -m pip install --break-system-packages -r requirements.txt
 
       - name: Build site
         run: python3 -m mkdocs build
