@@ -75,6 +75,7 @@ flowchart LR
 | 5 | [影子站进 GitOps：漂移挂了 20 分钟没人管，开关一开 1 秒拉回](gitops-drift-20min.md) | ArgoCD 接管后 `automated` 只响应 git 变更，纯运行时漂移挂了 20 分钟；开 `selfHeal` 后 1 秒拉平。彩蛋是回滚旧镜像拆掉 Waline 的 OAuth 路由，21 次重启——GitOps 管不到 git 外的依赖 |
 | 6 | [把构建厂搬进机房：self-hosted runner 落地记，两个半小时的搬运税归零](self-hosted-runner.md) | GHCR 跨境慢腿 8841.8 秒 → 自托管 runner 41 秒构建、localhost 推送 7 秒；exit 128（删自己脚下的目录）、exit 127（没有 trixie 产物 / PEP 668 / user PATH），以及 job Queued 不丢的 systemd 实验 |
 | 7 | [K8s 镜像上架前的安检门：Trivy 扫描进流水线，第一个拦下的是自家镜像](trivy-gate.md) | 140MB 漏洞库与 962MB Java DB 在断外网机房里的供血、超时、tmpfs 与代理源实测；自家镜像 114 个洞、nginx 1.20.0 422 个洞，CRITICAL/HIGH gate 在 39 秒流水线里拦住 bad image |
+| 8 | [影子站镜像锁定：docs 没改一个字，digest 却换了两次](image-locking.md) | 底座镜像 pin digest、requirements.txt 锁定 Python 渲染依赖、Gitea mirror 与 GitHub Actions 的双时空同步；把 digest 变化从环境漂移重新收束为可归因的内容变化 |
 
 > 一句话串起来：①让代码自己变成镜像，②让带记忆的应用住进集群，③让新版本换得无感，④让性能归因回到源码，⑤让 git 决定集群的状态，⑥让构建不再出国，⑦让坏产物在进仓前被拦下。
 
