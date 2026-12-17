@@ -440,7 +440,7 @@ nav:
         - 把构建厂搬进机房：self-hosted runner 落地记，两个半小时的搬运税归零: delivery/self-hosted-runner.md
         - K8s 镜像上架前的安检门：Trivy 扫描进流水线: delivery/trivy-gate.md
         - 影子站镜像锁定：docs 没改一个字，digest 却换了两次: delivery/image-locking.md
-        - 镜像瘦身实录：每次发文 147MB 变 45MB，中间还有翻车: delivery/image-slimming.md
+        - 镜像瘦身：每次发文 147MB 变 26MB，中间还翻了一次车: delivery/image-slimming.md
 # -------------------------------------------------------------------------
 
     - 解决方案:

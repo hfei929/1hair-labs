@@ -1,35 +1,35 @@
 ---
-title: 镜像瘦身实战：147MB 内容层拆成稳定图片层与动态站点层
-description: 实测影子站 Docker 镜像瘦身：把 MkDocs 站点的图片目录按栏目拆成六个稳定镜像层，动态 HTML 与正文保留独立内容层，将单次构建传输字节从 147,335,579B 降到 45,318,290B，并记录首次分层翻车、mtime 猜想和 buildkit 缓存差异。
+title: 镜像瘦身实战：每次发文传输从 147MB 降到 26MB
+description: 实测影子站 Docker 镜像瘦身：按栏目拆出稳定图片层，将动态站点内容与静态资源物理隔离，用 manifest digest 验证跨构建复用，并把首次发文增量传输从 147,335,579B 降到 26,548,473B，下降 5.6 倍。
 keywords:
   - Docker 镜像瘦身
-  - Docker 多层镜像
-  - MkDocs 镜像优化
-  - COPY 分层
-  - Harbor registry.log
-  - 镜像增量传输
-  - 内容层
-  - blob digest
+  - 镜像分层优化
+  - MkDocs 镜像
+  - Docker COPY 分层
+  - Harbor 增量传输
+  - manifest digest
   - BuildKit 缓存
-  - GitHub Actions
+  - registry 日志
+  - 静态站点
+  - CI/CD
 tags:
   - Docker
   - 镜像优化
   - Harbor
-  - CI/CD
   - BuildKit
+  - CI/CD
   - 应用交付
 series: 应用交付
 series_order: 9
 ---
 
-# 镜像瘦身实录：147,335,579 字节变 45,318,290 字节，中间还翻了一次车
+# 镜像瘦身实录：每次发文 147MB 变 26MB，中间还翻了一次车
 
-> **实测声明**：本文所有数字来自 2026-12-15 在 runner VM（136）上的 layerlab 实验和当天 11:22 的 workflow 正式构建，Harbor 端字节数取自 registry 日志（UTC 03:22 = 本地 11:22）。站点内容当天没变，所以这是同一批文件在两种 Dockerfile 下的对账。本文承接[影子站镜像锁定篇](image-locking.md)，继续优化镜像体积与增量传输。
+> **实测声明**：本文所有数字来自 2026-12-15 在 runner VM（136）上的 layerlab 实验和当天 11:22 的 workflow 正式构建，Harbor 端字节数取自 registry 日志（UTC 03:22 = 本地 11:22）；12-17 发文 push（UTC 06:21 = 本地 14:21）的复用验证是写完这篇文章当天补上的。层身份全部对过 manifest（layers[].size + digest），不是按大小猜的。
 
 我的站点镜像有个老毛病：每次发文 push 一版，[Harbor](rolling-update-first-lesson.md) 里的层积岩就厚一圈。底座是锁死的（[镜像锁定篇](image-locking.md) 已做 digest pin），配置层 222 字节——真正每次都在动的，是那个把整站一把梭的 `COPY site/`：一个 147MB 的巨型 blob，每次发文全量重传、全量落盘。
 
-这次把它拆了。但过程比预想曲折——第一版方案翻车，改出来的镜像比原方案还肥一倍；真凶藏在一个大家平时根本不会看一眼的地方：文件的修改时间。最后靠最笨的物理隔离收的场，Harbor 端字节对账：**147,335,579B → 45,318,290B，降 3.25 倍**。
+这次把它拆了。但过程比预想曲折——第一版方案翻车，改出来的镜像比原方案还肥一倍；真凶藏在一个大家平时根本不会看一眼的地方：文件的修改时间。最后靠最笨的物理隔离收的场，Harbor 端字节对账：**每次发文增量 147,335,579B → 26,548,473B，降 5.6 倍**（第二次发文实测）。
 
 这篇文章把整个弯路原样记下来——包括翻车那一段，因为翻车的原因比方案本身有意思。
 
@@ -287,7 +287,7 @@ Dockerfile 部分（printf 单行版，结构和上面 cat 出来的逐字一致
 
 [Trivy 门禁](trivy-gate.md)、Harbor 登录、push 四步一字没动——D 线装的闸门继续在岗。
 
-commit push，11:22 构建触发，43 秒全绿，`8c66226` 双 tag（latest + sha）上架 Harbor，artifact 变成 11 层。
+commit push，11:22 构建触发，43 秒全绿，`8c66226` 双 tag（latest + sha）上架 Harbor。Dockerfile 从 2 条 COPY 变 8 条，images 六层各自独立成层。
 
 先泼一盆冷水，因为我自己差点掉进去：Harbor 列表里新 artifact 显示 167.94MiB，旧的显示 167.92MiB——**总大小几乎没变**。这不是方案失灵：Harbor 显示的是整个镜像压缩后的全量，站点内容当天没变，全量当然一样。这个方案降的是"每次发文新增的存储和传输"，不是镜像全量。证据不在列表页，在 push 过程里。
 
@@ -295,54 +295,59 @@ commit push，11:22 构建触发，43 秒全绿，`8c66226` 双 tag（latest + s
 
 Harbor 端真正收到了多少字节，registry 日志说了算。翻出上次发文 push 的记录做对照组：`PUT 0c631fc4 ... 147,335,579B`，耗时 1.31 秒——那个 147MB 大 blob 就是当时的内容层。
 
-这次 push 的日志里，`_state` 里的 Offset 字段就是 blob 收到的完整字节数（和上次 147,335,579B 同口径，直接对账）：
+这次 push 的日志里，`_state` 里的 Offset 字段就是 blob 收到的完整字节数（和上次 147,335,579B 同口径，直接对账）。这次 push 实际上传了 **9 个 blob**——底座 8 层 HEAD 命中（digest pin 的作用），新上的船是这 9 个：
 
 | blob | 字节数 | 耗时 | 身份 |
 |---|---|---|---|
-| 7dc2d0c0 | 45,318,290 | PATCH 2.57s | **新 site 内容层** |
+| 9b109f2d | 329 | 18ms | conf 层（nginx-site.conf） |
+| 77ca9e78 | 14,311 | 12ms | config JSON（构建历史，每次必变） |
+| 23704333 | 1,745,252 | — | monitoring images 层 |
+| ed4d3d68 | 2,662,828 | — | linux images 层 |
+| 8db836a5 | 144,007 | — | wechat images 层（见下文，反常） |
+| b14dfd6f | 4,609,577 | — | deployment images 层 |
+| 5a1f848d | 26,533,788 | PATCH 3.44s | **site 内容层** |
+| 7dc2d0c0 | 45,318,290 | PATCH 2.57s | kubernetes images 层 |
 | 64fcf184 | 66,559,836 | PATCH 3.94s | lab images 层 |
-| 5a1f848d | 26,533,788 | PATCH 3.44s | kubernetes images 层 |
-| 9b109f2d | 329 | 18ms | config 元数据 |
-| 77ca9e78 | 14,311 | 12ms | 小 blob |
 
-主判决就是第一行：**45,318,290B 对 147,335,579B，降 3.25 倍**。两个数字同口径同实验，中间隔着一次翻车和一个 mv。
+建仓总量 147,588,218 字节——和旧结构单 blob 的 147MB 巧合地几乎一样，但构成完全不同：旧的是"一个层装全站，每次发文都重付"；新的是"一次建仓，此后每次发文只付增量"。增量是多少，马上见分晓。
 
-images 六层这次是全量上传的——这**不是**方案失灵，而是一次性建仓成本：Harbor 此前只有旧的 3 层 blob，这些新 blob 头一回上船。lab 层 66.6MB 对未压缩的 67.6MB 几乎没缩（png 压不动，解剖章埋的伏笔在这里兑现），kubernetes 层 47MB 压到 26.5MB（里面掺着 svg 和 html）。
+先说三个压账时抓到的细节，都是对出来的，不是猜的：
 
-建完仓之后才是这套结构的真正收益，机制在 blob 的定址规则里：**blob 按 sha256(内容) 命名，字节不变名字不变**。images 六个 blob 的字节不会因为发文而变，下次 push 时 docker 先 HEAD 问一句"这个 digest 有吗"，Harbor 说有，零字节传输；真正要传的只剩一个 45M 级的新 site 层。
+**png 压不动的伏笔兑现了。** lab 层 67.6MB 压到 66.6MB，几乎没缩。
 
-还有一个口径细节照实记：docker history 显示新 site 层 43.5MB（未压缩），registry 收到 45,318,290B（压缩后传输字节），差了大约 4%。这个差值我还没定案，存疑挂着——两个数字来自不同环节，硬凑一个解释只会是编的。
+**site 层压得动。** site 层未压缩 43.5MB（docker history 口径），blob 实收 26,533,788B——html/css/js 文本为主，压缩率 1.64 倍。这层以后就是每次发文的常客：文章正文都在里面。
 
-## 下次发文见分晓
+**wechat 层压得离谱。** 4.71MB 未压缩，blob 实收 144,007B——只剩 3%。我一开始不敢认这个数（gzip 对 png 一般只能再压 1-3%，这是把 4.71MB 压掉 97%）。用 tar 实测了一把：`tar czf` 打包 wechat-public 目录，4,710,400B 压到 139,748B——实锤。原因查到了：这层只有一张图，公众号的"扫码搜索联合传播样式"二维码 png，4.7MB——这张图本身就是**无压缩 deflate 存储的 png**（png 标准允许 level 0 存储块，某些生成器就这么导出），gzip 二次压缩直接 33 倍。一张图的压缩空间大到这个程度，图片治理那笔账又厚了一页。
 
-上面"blob 复用"目前还是机制推断，实锤要等下次发文 push。预注册判据写死在这里，到时候直接对：
+## 12-17 发文 push：分晓当天就到了
 
-1. push 日志里 6 个 images digest 只有 HEAD 200，没有对应的 PATCH/PUT
-2. 唯一的大 PATCH 在 45M 量级（新 site 层）
-3. 六个 images 层的 digest 和本次上架的值逐字一致
+"blob 复用"当时还是机制推断，预注册的判据写死在这篇文章里：push 日志里 6 个 images digest 只有 HEAD 没有 PUT，唯一的大 PUT 在 26M 量级（新 site 层），images 层 digest 逐字一致。
 
-第 3 条不是废话，是这次复盘时新冒出来的隐患：**层 tar 包的文件头里带着 mtime**。workflow 每次构建都是 fresh clone，文件 mtime 全是 checkout 那一刻——如果 buildkit 打包时把源文件的 mtime 原样封进 tar，那么每次 clone 打出来的 images 层 tar 字节都会不同，digest 跟着变，6 个 blob 照样重传，复用被击穿。如果 buildkit 打包时规范化了 mtime，digest 才稳定。
+结果**写文章的 commit 本身就把答案送上门了**——这篇就是 12-17 14:21 push 的那次发文。当天 14:38 在 registry 日志里对账：
 
-这个隐患和构建速度那边的一个怪现象大概率是同一个案子：layerlab 实验里六层全 CACHED，正式 workflow 的 fresh clone 首构建六层全不 CACHED。两个症状，一个根因——mtime 到底进没进层 tar 的字节。下次发文构建，一锤定两案。
+- 16 层 manifest 里，**14 层 digest 和 12-15 上架的值逐字相同**——底座 8 层、conf 层、images 六层，全部 HEAD 命中，零字节传输；
+- 真正上传的只有 2 个 blob：新 site 层 `0bf5de794441`，26,534,162B；新 config `0c10f90a7ed1`，14,311B；
+- 判决：**26,548,473B 对 147,335,579B，每次发文增量降 5.6 倍**。
 
-!!! note "判决怎么读"
+更漂亮的是 site 层那 374 字节的差：26,534,162 对 26,533,788——新文章的 html 就是这么点字节。images 六层纹丝没动，层结构的隔离效果精确到了单篇文章的粒度。
 
-    digest 一致 → 复用闭环成立，45M 稳态兑现。digest 不一致 → mtime 击穿复用，方案加一道规范化（构建后统一 touch，或找 buildkit 的确定性选项）再战——那就是方案 v3，翻车过程照例写文章。不管哪个结果，已兑现的 3.25 倍判决不受影响：那是对真实字节对出来的账，不靠机制推演。
+预注册里还埋过一个隐患：层 tar 的文件头带着 mtime，workflow 每次构建都是 fresh clone——如果 buildkit 把源文件 mtime 原样封进 tar，每次 clone 打出来的 images 层字节都会不同，digest 跟着变，复用照样被击穿。实测结案：**images 六层 digest 跨两次构建逐字一致**，mtime 没有击穿复用。连同另一个怪现象一起销案——实验里六层全 CACHED 和正式构建首建不 CACHED，本来就是缓存温度的正常表现，不是同一个案子的两个症状。
+
+还有一个自我纠错照实记：12-15 当天判读时我把 45,318,290B 标成了"新 site 内容层"，还留下一个"43.5MB 未压缩对 45.3MB 压缩反而大 4%"的存疑。写这篇文章前的 manifest 对账把身份全翻了：45,318,290B 是 kubernetes images 层（47MB 未压缩，png 为主压不动），site 层是那个 26.5MB 的 blob——存疑销案，根本不是同一层的两个口径。教训写在这里当反面教材：**blob 身份必须对 manifest 的 layers[].size + digest，大小接近不是证据**。
 
 ## 还没解的账
 
-- **mtime 双悬案**：上文那个。下次发文构建定案。
-- **lab 大图治理**：65M 里最大的十张全是 2M 以上的 png，故障演练系列单张 4.8M。这是内容战场（压缩、转 webp、按需加载），和层结构是两笔账，另篇算。
+- **lab 大图治理**：65M 里最大的十张全是 2M 以上的 png，故障演练系列单张 4.8M。这层连那张 4.7MB 的微信二维码 png 都是无压缩 deflate 存储（wechat 层实测），压缩、转 webp、按需加载，空间比想象的大——内容战场另篇算。
 - **Harbor retention**：sha tag 无限堆积，拟保留最近 5-10 个。动手前先算 blob 去重后的真实占用——列表页那个 167MiB 是压缩全量，实际磁盘增量比看着的小得多。
-- **仓库卫生**：mkdocs 构建日志里躺着三个 Mac 同步盘冲突副本文件（`kubectl-drain - xxxx.local 的冲突副本 1 - 2026-09-24 03-03-36.md` 这种），顺手清。
+- **仓库卫生**：mkdocs 构建日志里躺着三个 Mac 同步盘冲突副本文件（`kubectl-drain - hfeideMacBook-Air.local 的冲突副本 1 - 2026-09-24 03-03-36.md` 这种），顺手清。
 
-147,335,579 → 45,318,290，中间是一次翻车和一个 mv。下次发文 push，见分晓。
+147,335,579 → 26,548,473，中间是一次翻车、一个 mv，和一次写完文章当天自己送上门的验证。
 
 ## 推荐阅读
 
-- [影子站镜像锁定：docs 没改一个字，digest 却换了两次](image-locking.md)：本文优化前的前置问题，理解为什么要 pin nginx 底座 digest、锁定 requirements.txt，并区分 manifest digest 与 image ID。
-- [K8s 镜像上架前的安检门：Trivy 扫描进流水线，第一个拦下的是自家镜像](trivy-gate.md)：瘦身重构 Dockerfile 后仍应保留的镜像准入门禁，阅读本文的 Trivy gate 与镜像分层关系。
-- [滚动发布第一课：进度条说只传了 14.7KB，Harbor 磁盘躺着 147MB](rolling-update-first-lesson.md)：本文引用的 Harbor 传输与磁盘数字由来，理解 ctr 进度条、registry 日志和镜像全量大小的口径差异。
-- [影子站进 GitOps：漂移 20 分钟不自愈，开关一开 1 秒拉回](gitops-drift-20min.md)：镜像瘦身完成后，ArgoCD 如何发现部署漂移，并把影子站拉回更小、更确定的新镜像。
-- [把构建厂搬进机房：self-hosted runner 落地记，两个半小时的搬运税归零](self-hosted-runner.md)：本篇实验运行的构建与推送链路，了解 Gitea mirror、self-hosted runner、Harbor 和影子站之间的关系。
+- [影子站镜像锁定：docs 没改一个字，digest 却换了两次](image-locking.md)：本文优化前的前置问题，理解 nginx 底座 digest pin、requirements.txt 锁定与 manifest、config、image ID 的区别。
+- [K8s 镜像上架前的安检门：Trivy 扫描进流水线，第一个拦下的是自家镜像](trivy-gate.md)：镜像瘦身重构 Dockerfile 后仍保留的 CRITICAL/HIGH 门禁，阅读本文与镜像准入的完整关系。
+- [滚动发布第一课：进度条说只传了 14.7KB，Harbor 磁盘躺着 147MB](rolling-update-first-lesson.md)：本文多次引用的 Harbor 传输、镜像压缩与磁盘占用口径，理解镜像全量大小与增量传输的差异。
+- [影子站进 GitOps：漂移 20 分钟不自愈，开关一开 1 秒拉回](gitops-drift-20min.md)：镜像分层瘦身后，ArgoCD 如何根据 git 声明发现和拉平影子站部署漂移。
+- [把构建厂搬进机房：self-hosted runner 落地记，两个半小时的搬运税归零](self-hosted-runner.md)：本文实验所在的内网构建链，了解 Gitea mirror、runner、Harbor 与影子站的协作关系。
 - [应用交付总览](index.md)：查看镜像构建、锁定、扫描、分层瘦身与 GitOps 发布的完整系列脉络。
